@@ -2,7 +2,6 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",        // ← roda em produção (porta 3000)
-    "lint": "next lint"
+    "start": "next start"
   }
 }
