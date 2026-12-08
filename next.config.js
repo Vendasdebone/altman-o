@@ -1,15 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  reactStrictMode: true,
+  output: 'export',           // ← OBRIGATÓRIO para GitHub Pages
+  trailingSlash: true,        // ← Recomendado
   images: {
-    formats: ['image/avif', 'image/webp'],
+    unoptimized: true,        // ← OBRIGATÓRIO (next/image não otimiza em export estático)
     remotePatterns: [
-      { protocol: 'https', hostname: 'images.unsplash.com' },  // ← suas imagens
-      // adicione outros domínios se usar outros CDNs
+      { protocol: 'https', hostname: 'images.unsplash.com' },
     ],
   },
-  // Para admin.html funcionar como página estática
-  trailingSlash: true,  // opcional, ajuda em alguns hosts
 }
-
 module.exports = nextConfig
