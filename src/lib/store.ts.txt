@@ -1,0 +1,322 @@
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+
+export interface Product {
+  id: string;
+  name: string;
+  colorway: string;
+  colorHex: string;
+  num: string;
+  isNew: boolean;
+  isActive: boolean;
+  price: number;
+  originalPrice?: number;
+  images: { main: string; thumb: string };
+  bbox: [number, number, number, number];
+  description: string;
+  materials: string[];
+  colors: { name: string; hex: string }[];
+  tags: string[];
+  stock: number;
+}
+
+export interface SellingPoint {
+  id: string;
+  icon: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  order: number;
+}
+
+export interface TrustBadge {
+  id: string;
+  icon: string;
+  title: string;
+  desc: string;
+}
+
+export interface StoreConfig {
+  name: string;
+  tagline: string;
+  logoText: string;
+  primaryColor: string;
+  secondaryColor: string;
+  backgroundColor: string;
+  freeShippingThreshold: number;
+}
+
+export interface HeroConfig {
+  autoplayInterval: number;
+  enableParallax: boolean;
+  enableFloat: boolean;
+  showTrustBadges: boolean;
+  trustBadges: TrustBadge[];
+}
+
+export interface SEOConfig {
+  title: string;
+  description: string;
+  ogImage: string;
+}
+
+const INITIAL_PRODUCTS: Product[] = [
+  {
+    id: "prod-1",
+    name: "Boné Classic",
+    colorway: "Preto Fosco",
+    colorHex: "#1A1A1A",
+    num: "01",
+    isNew: true,
+    isActive: true,
+    price: 49.99,
+    originalPrice: null,
+    images: {
+      main: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=1600&q=80",
+      thumb: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=420&q=80"
+    },
+    bbox: [0.15, 0.1, 0.85, 0.9],
+    description: "Boné clássico 6 painéis, aba curva, fecho ajustável.",
+    materials: ["100% Algodão", "Fecho metálico", "Forro respirável"],
+    colors: [{ name: "Preto", hex: "#1A1A1A" }, { name: "Branco", hex: "#FFFFFF" }, { name: "Vermelho", hex: "#CC0000" }],
+    tags: ["bestseller", "clássico"],
+    stock: 999
+  },
+  {
+    id: "prod-2",
+    name: "Boné Snapback",
+    colorway: "Branco Premium",
+    colorHex: "#FFFFFF",
+    num: "02",
+    isNew: false,
+    isActive: true,
+    price: 49.99,
+    originalPrice: 59.99,
+    images: {
+      main: "https://images.unsplash.com/photo-1521369909029-2afed882baee?w=1600&q=80",
+      thumb: "https://images.unsplash.com/photo-1521369909029-2afed882baee?w=420&q=80"
+    },
+    bbox: [0.2, 0.05, 0.8, 0.95],
+    description: "Snapback estruturado, aba reta, logo bordado.",
+    materials: ["100% Algodão", "Aba estruturada", "Fecho snapback"],
+    colors: [{ name: "Branco", hex: "#FFFFFF" }, { name: "Preto", hex: "#1A1A1A" }, { name: "Vermelho", hex: "#CC0000" }],
+    tags: ["streetwear"],
+    stock: 999
+  },
+  {
+    id: "prod-3",
+    name: "Boné Trucker",
+    colorway: "Vermelho Vivo",
+    colorHex: "#CC0000",
+    num: "03",
+    isNew: true,
+    isActive: true,
+    price: 49.99,
+    originalPrice: null,
+    images: {
+      main: "https://images.unsplash.com/photo-1575428652377-a2d80e2fcd6b?w=1600&q=80",
+      thumb: "https://images.unsplash.com/photo-1575428652377-a2d80e2fcd6b?w=420&q=80"
+    },
+    bbox: [0.18, 0.08, 0.82, 0.92],
+    description: "Trucker mesh respirável, aba curva, estilo casual.",
+    materials: ["Frente em algodão", "Traseira mesh", "Fecho snapback"],
+    colors: [{ name: "Vermelho", hex: "#CC0000" }, { name: "Preto", hex: "#1A1A1A" }, { name: "Branco", hex: "#FFFFFF" }],
+    tags: ["verão", "respirável"],
+    stock: 999
+  },
+  {
+    id: "prod-4",
+    name: "Boné Dad Hat",
+    colorway: "Preto Lavado",
+    colorHex: "#2D2D2D",
+    num: "04",
+    isNew: false,
+    isActive: true,
+    price: 49.99,
+    originalPrice: null,
+    images: {
+      main: "https://images.unsplash.com/photo-1534206910182-573f420b2e5f?w=1600&q=80",
+      thumb: "https://images.unsplash.com/photo-1534206910182-573f420b2e5f?w=420&q=80"
+    },
+    bbox: [0.15, 0.1, 0.85, 0.9],
+    description: "Dad hat desestruturado, aba levemente curva, fit relaxado.",
+    materials: ["100% Algodão lavado", "Aba suave", "Fecho fivela"],
+    colors: [{ name: "Preto", hex: "#1A1A1A" }, { name: "Branco", hex: "#F5F5F5" }, { name: "Vermelho", hex: "#CC0000" }],
+    tags: ["casual", "relaxed"],
+    stock: 999
+  },
+  {
+    id: "prod-5",
+    name: "Boné 5 Painéis",
+    colorway: "Branco Minimal",
+    colorHex: "#FAFAFA",
+    num: "05",
+    isNew: false,
+    isActive: true,
+    price: 49.99,
+    originalPrice: null,
+    images: {
+      main: "https://images.unsplash.com/photo-1603453339950-99f75a5b4e02?w=1600&q=80",
+      thumb: "https://images.unsplash.com/photo-1603453339950-99f75a5b4e02?w=420&q=80"
+    },
+    bbox: [0.2, 0.1, 0.8, 0.9],
+    description: "5 painéis sem costura central, aba reta, visual clean.",
+    materials: ["100% Algodão orgânico", "Sem costura central", "Fecho strapback"],
+    colors: [{ name: "Branco", hex: "#FFFFFF" }, { name: "Preto", hex: "#1A1A1A" }, { name: "Vermelho", hex: "#CC0000" }],
+    tags: ["minimal", "orgânico"],
+    stock: 999
+  },
+  {
+    id: "prod-6",
+    name: "Boné Baseball",
+    colorway: "Vermelho Clássico",
+    colorHex: "#B30000",
+    num: "06",
+    isNew: true,
+    isActive: true,
+    price: 49.99,
+    originalPrice: null,
+    images: {
+      main: "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=1600&q=80",
+      thumb: "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=420&q=80"
+    },
+    bbox: [0.15, 0.08, 0.85, 0.92],
+    description: "Baseball tradicional 6 painéis, aba curva, botão topo.",
+    materials: ["100% Algodão twill", "Botão metálico", "Ilhós bordados"],
+    colors: [{ name: "Vermelho", hex: "#CC0000" }, { name: "Preto", hex: "#1A1A1A" }, { name: "Branco", hex: "#FFFFFF" }],
+    tags: ["esportivo", "clássico"],
+    stock: 999
+  }
+];
+
+const INITIAL_SELLING_POINTS = [
+  { id: "sp-1", icon: "price", title: "Preço Justo", subtitle: "PREÇO", description: "Qualidade premium por R$ 49,99", order: 1 },
+  { id: "sp-2", icon: "quality", title: "Qualidade Superior", subtitle: "QUALIDADE", description: "Algodão premium, costura reforçada", order: 2 },
+  { id: "sp-3", icon: "delivery", title: "Entrega Pontual", subtitle: "PONTUALIDADE", description: "Envio em 24h, rastreamento incluso", order: 3 }
+];
+
+const INITIAL_TRUST_BADGES = [
+  { id: "tb-1", icon: "truck", title: "Frete Grátis", desc: "Acima de R$ 199,90" },
+  { id: "tb-2", icon: "shield", title: "Troca Grátis", desc: "30 dias, sem perguntas" },
+  { id: "tb-3", icon: "lock", title: "Pagamento Seguro", desc: "Certificado PCI DSS" },
+  { id: "tb-4", icon: "leaf", title: "Sustentável", desc: "Algodão certificado" }
+];
+
+const INITIAL_STORE = {
+  name: "MINHA MARCA",
+  tagline: "Estilo que dura",
+  logoText: "MINHA MARCA",
+  primaryColor: "#CC0000",
+  secondaryColor: "#1A1A1A",
+  backgroundColor: "#FFFFFF",
+  freeShippingThreshold: 199.90
+};
+
+const INITIAL_HERO = {
+  autoplayInterval: 4200,
+  enableParallax: true,
+  enableFloat: true,
+  showTrustBadges: true,
+  trustBadges: INITIAL_TRUST_BADGES
+};
+
+const INITIAL_SEO = {
+  title: "MINHA MARCA | Bonés Premium R$ 49,99",
+  description: "Bonés de algodão premium, diversos modelos e cores. Frete grátis acima de R$ 199,90. Troca grátis em 30 dias.",
+  ogImage: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=1200&q=80"
+};
+
+interface AppState {
+  products: Product[];
+  sellingPoints: any[];
+  trustBadges: any[];
+  store: any;
+  hero: any;
+  seo: any;
+  currentProductIndex: number;
+  bagCount: number;
+  isCartOpen: boolean;
+  wishlistIds: string[];
+  addProduct: (p: any) => void;
+  updateProduct: (id: string, p: any) => void;
+  deleteProduct: (id: string) => void;
+  reorderProducts: (p: any[]) => void;
+  setCurrentProduct: (i: number) => void;
+  addSellingPoint: (p: any) => void;
+  updateSellingPoint: (id: string, p: any) => void;
+  deleteSellingPoint: (id: string) => void;
+  addTrustBadge: (p: any) => void;
+  updateTrustBadge: (id: string, p: any) => void;
+  deleteTrustBadge: (id: string) => void;
+  updateStoreConfig: (p: any) => void;
+  updateHeroConfig: (p: any) => void;
+  updateSEOConfig: (p: any) => void;
+  addToBag: (id: string) => void;
+  removeFromBag: (id: string) => void;
+  toggleWishlist: (id: string) => void;
+  toggleCart: () => void;
+  openCart: () => void;
+  closeCart: () => void;
+  getActiveProducts: () => Product[];
+  getCurrentProduct: () => Product | null;
+}
+
+const genId = (p: string) => `${p}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+export const useAppStore = create<AppState>()(
+  persist(
+    (set, get) => ({
+      products: INITIAL_PRODUCTS,
+      sellingPoints: INITIAL_SELLING_POINTS,
+      trustBadges: INITIAL_TRUST_BADGES,
+      store: INITIAL_STORE,
+      hero: INITIAL_HERO,
+      seo: INITIAL_SEO,
+      currentProductIndex: 0,
+      bagCount: 0,
+      isCartOpen: false,
+      wishlistIds: [],
+      addProduct: (p) => set({ products: [...get().products, { ...p, id: genId("prod") }] }),
+      updateProduct: (id, p) => set({ products: get().products.map(x => x.id === id ? { ...x, ...p } : x) }),
+      deleteProduct: (id) => set({ products: get().products.filter(x => x.id !== id) }),
+      reorderProducts: (p) => set({ products: p }),
+      setCurrentProduct: (i) => set({ currentProductIndex: i }),
+      addSellingPoint: (p) => set({ sellingPoints: [...get().sellingPoints, { ...p, id: genId("sp") }] }),
+      updateSellingPoint: (id, p) => set({ sellingPoints: get().sellingPoints.map(x => x.id === id ? { ...x, ...p } : x) }),
+      deleteSellingPoint: (id) => set({ sellingPoints: get().sellingPoints.filter(x => x.id !== id) }),
+      addTrustBadge: (p) => { const nb = { ...p, id: genId("tb") }; set({ trustBadges: [...get().trustBadges, nb], hero: { ...get().hero, trustBadges: [...get().hero.trustBadges, nb] } }); },
+      updateTrustBadge: (id, p) => set({ trustBadges: get().trustBadges.map(x => x.id === id ? { ...x, ...p } : x), hero: { ...get().hero, trustBadges: get().hero.trustBadges.map(x => x.id === id ? { ...x, ...p } : x) } }),
+      deleteTrustBadge: (id) => set({ trustBadges: get().trustBadges.filter(x => x.id !== id), hero: { ...get().hero, trustBadges: get().hero.trustBadges.filter(x => x.id !== id) } }),
+      updateStoreConfig: (p) => set({ store: { ...get().store, ...p } }),
+      updateHeroConfig: (p) => set({ hero: { ...get().hero, ...p } }),
+      updateSEOConfig: (p) => set({ seo: { ...get().seo, ...p } }),
+      addToBag: (id) => set({ bagCount: get().bagCount + 1, isCartOpen: true }),
+      removeFromBag: (id) => set({ bagCount: Math.max(0, get().bagCount - 1) }),
+      toggleWishlist: (id) => set({ wishlistIds: get().wishlistIds.includes(id) ? get().wishlistIds.filter(x => x !== id) : [...get().wishlistIds, id] }),
+      toggleCart: () => set({ isCartOpen: !get().isCartOpen }),
+      openCart: () => set({ isCartOpen: true }),
+      closeCart: () => set({ isCartOpen: false }),
+      getActiveProducts: () => get().products.filter(p => p.isActive).sort((a, b) => parseInt(a.num) - parseInt(b.num)),
+      getCurrentProduct: () => { const a = get().getActiveProducts(); return a[get().currentProductIndex] || a[0] || null; }
+    }),
+    {
+      name: "altman-store",
+      storage: createJSONStorage(() => localStorage),
+      version: 1,
+      onRehydrateStorage: () => () => window.dispatchEvent(new CustomEvent("altman-store:update"))
+    }
+  )
+);
+
+export const useProducts = () => useAppStore(s => s.getActiveProducts());
+export const useCurrentProduct = () => useAppStore(s => s.getCurrentProduct());
+export const useCurrentProductIndex = () => useAppStore(s => s.currentProductIndex);
+export const useSetCurrentProduct = () => useAppStore(s => s.setCurrentProduct);
+export const useBagCount = () => useAppStore(s => s.bagCount);
+export const useIsCartOpen = () => useAppStore(s => s.isCartOpen);
+export const useWishlistIds = () => useAppStore(s => s.wishlistIds);
+export const useSellingPoints = () => useAppStore(s => s.sellingPoints);
+export const useTrustBadges = () => useAppStore(s => s.trustBadges);
+export const useStoreConfig = () => useAppStore(s => s.store);
+export const useHeroConfig = () => useAppStore(s => s.hero);
+export const useSEOConfig = () => useAppStore(s => s.seo);
