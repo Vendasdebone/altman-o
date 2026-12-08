@@ -1,0 +1,2 @@
+DROP POLICY "visible catalog images" ON storage.objects;
+COMMENT ON POLICY "staff read images" ON storage.objects IS 'Direct product-file access is staff-only. Public catalog server handlers authorize image paths through public product visibility before creating temporary signed URLs.';
